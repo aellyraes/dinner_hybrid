@@ -19,14 +19,14 @@ footer.developer-contact{width:calc(100% - 32px);max-width:900px;margin:32px aut
 :root{color-scheme:light;--red:#ae3865;--muted:#735d69;color:#392833;background:#fff5f8}body{background:radial-gradient(ellipse at top,#fbe0eb,transparent 65%),#fff7fa;color:#392833}section,.metric,.guest-match,.counts div{background:#fff;border-color:#edd5e0;box-shadow:0 8px 24px #94395709}input,select{background:#fffafd;color:#392833;border-color:#dcb8c8}label,summary,td,.metric b,.table-label,.developer-contact strong{color:#392833}button{background:#a93562;color:white}button:hover{background:#8e2851}.secondary,.dashboard-link,.nav-button,#disconnect,#refresh,#export,#clear-table{background:#f8e5ed;color:#71324d;border-color:#dfb6c8}.secondary:hover,.dashboard-link:hover,.nav-button:hover{background:#efd0de}.eyebrow,header p,.search-status,#message,#table-selection{color:#943957!important}.table{color:#a93562}#result{background:#fff0f6;border-color:#d89bb5}.success,.pill{color:#26704c}.warning{color:#87590b}.table-card{background:#fff9fc;border-color:#e4c6d3}.table-card:hover,.table-card[aria-pressed=true]{background:#f8e0eb;border-color:#ae3865}.table-face{background:#f6d9e6;border-color:#d7a3ba}.table-ratio{color:#71324d}th{background:#fae9f0;color:#624652}tbody tr:hover{background:#fff4f8}.table-caption,.status,footer.developer-contact,.developer-contact a{color:#735d69}.seat{background:#dfced6;border-color:#fff}.seat.arrived{background:#b43f70}.name-search,th,td,.scroll{border-color:#ead0dc}input:focus{outline-color:#ae3865}.guest-match[data-arrived=true]{border-left:4px solid #438769}#event-settings{margin:12px 0;padding:16px;background:#fff;border:1px solid #e4c6d3;border-radius:12px}#event-settings button{width:auto}.settings-note{font-size:12px}button:disabled{opacity:.65}
 </style></head><body>
 <nav class="topbar" aria-label="Main navigation"><a class="dashboard-link" href="dashboard.html">Open dashboard</a><a class="dashboard-link" href="guest-info.html#layout" target="_blank" rel="noopener">View Table Layout</a><button id="open-settings" class="dashboard-link" type="button" style="width:auto;margin:0">Settings</button></nav>
-<main><header><div class="eyebrow">STAFF CHECK-IN PORTAL</div><h1 id="event-title">Attendance System Checker</h1><p>Scan a guest’s invitation to view their table and record their arrival.</p></header>
-<section id="setup"><h2>Staff connection</h2>
+<main><header><div class="eyebrow">CHECK-IN PORTAL</div><h1 id="event-title">Attendance System Checker</h1><p>Scan a guest’s invitation to view their table and record their arrival.</p></header>
+<section id="setup"><h2>Portal login</h2>
 <label for="api">Apps Script Web app URL</label><input id="api" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-<label for="key">Private staff key</label><input id="key" type="password" autocomplete="off">
-<label for="staff">Your staff name</label><input id="staff" maxlength="80" autocomplete="name">
-<button id="connect">Connect to attendance system</button><p class="small">Get the private STAFF_KEY from the organiser. Your login is reused between the scanner and dashboard in this tab. Google may take a moment to connect on the first visit.</p></section>
+<label for="key">Private access key</label><input id="key" type="password" autocomplete="off">
+<label for="staff">Your name</label><input id="staff" maxlength="80" autocomplete="name">
+<button id="connect">Connect to attendance system</button><p class="small">Get the private access key from the organiser. Your login is reused between the scanner and dashboard in this tab. Google may take a moment to connect on the first visit.</p></section>
 <section id="scan" hidden><div class="eyebrow">RECEPTION DESK</div><h2>Guest check-in</h2>
-<details id="event-settings"><summary>Event settings</summary><label for="event-name">Event name</label><input id="event-name" maxlength="100" placeholder="e.g. Wedding Reception"><button id="save-event">Save event name</button><p id="settings-status" class="settings-note" role="status">Shared with all staff using this system.</p></details><div class="counts"><div><strong id="arrived">0</strong><span>GUEST RECORDS ARRIVED</span></div><div><strong id="total">0</strong><span>GUEST RECORDS</span></div></div>
+<details id="event-settings"><summary>Event settings</summary><label for="event-name">Event name</label><input id="event-name" maxlength="100" placeholder="e.g. Wedding Reception"><button id="save-event">Save event name</button><p id="settings-status" class="settings-note" role="status">Shared across all devices using this system.</p></details><div class="counts"><div><strong id="arrived">0</strong><span>GUEST RECORDS ARRIVED</span></div><div><strong id="total">0</strong><span>GUEST RECORDS</span></div></div>
 <p id="pax-counts" class="small"></p><div class="name-search"><h3>Find guests</h3><p>Search by name or table number. Examples: Aelly or Table 7.</p><label for="guest-search">Guest name or table number</label><div class="search-controls"><input id="guest-search" type="search" placeholder="Name or table number" maxlength="100" autocomplete="off"><button id="search-guests">Search</button></div><p id="search-status" class="search-status" role="status" aria-live="polite"></p><div id="search-results"></div></div>
 <button id="camera">Start camera</button><button id="stop" class="secondary" hidden>Stop camera</button><div id="reader"></div>
 <label for="image">Or scan a saved QR image</label><input type="file" id="image" accept="image/*">
@@ -59,7 +59,7 @@ if(window.SAINS_APPS_SCRIPT_URL){
  connectBridge(window.SAINS_APPS_SCRIPT_URL).catch(()=>{});
 }
 function applyStats(j){if(j.event_name){$('event-title').textContent=j.event_name;$('event-name').value=j.event_name;document.title=j.event_name;} $('pax-counts').textContent=j.pax_total===undefined?'Deploy the updated Apps Script to show Pax.':'Pax arrived: '+j.pax_arrived+' / '+j.pax_total+' · Each check-in includes the whole party. Blank Pax is excluded.';}
-$('save-event').onclick=async()=>{if(!connected)return;const b=$('save-event');b.disabled=true;try{const j=await bridge.request({action:'save_settings',key,event_name:$('event-name').value.trim()});$('event-title').textContent=j.event_name;document.title=j.event_name;$('settings-status').textContent='Saved for all staff.';}catch(e){$('settings-status').textContent=e.message;}finally{b.disabled=false;}};
+$('save-event').onclick=async()=>{if(!connected)return;const b=$('save-event');b.disabled=true;try{const j=await bridge.request({action:'save_settings',key,event_name:$('event-name').value.trim()});$('event-title').textContent=j.event_name;document.title=j.event_name;$('settings-status').textContent='Saved across all devices.';}catch(e){$('settings-status').textContent=e.message;}finally{b.disabled=false;}};
 function message(text){$('message').textContent=text;}
 function active(s){return connected&&s===session;}
 function working(){return busy||searching||cameraStarting||decoding;}
@@ -149,7 +149,7 @@ $('connect').onclick=async()=>{
  const s=++session;
  try{
   base=$('api').value.trim();key=$('key').value.trim();staff=$('staff').value.trim();
-  if(!key||!staff)throw Error('Enter the staff key and your name.');
+  if(!key||!staff)throw Error('Enter the access key and your name.');
   $('connect').disabled=true;message('Connecting to Google attendance…');
   await connectBridge(base);
   const j=await(await api('/api/stats')).json();if(s!==session)return;
@@ -201,7 +201,7 @@ function restoreStaffSession(){
  const saved=staffSession.read();
  if(!saved)return;
  $('api').value=saved.endpoint;$('key').value=saved.key;$('staff').value=saved.staff;
- if(saved.staff){$('setup').hidden=true;message('Restoring your staff session…');$('connect').click();}
+ if(saved.staff){$('setup').hidden=true;message('Restoring your session…');$('connect').click();}
  else message('Your key is remembered. Enter your usher name and connect.');
 }
 window.addEventListener('sains-staff-event',e=>{
@@ -230,7 +230,7 @@ window.SainsDashboardConnection=Object.freeze({
   if(payload.key!==key)throw Error('Incorrect access key.');
   const activeSession=session;
   const data=await bridge.request({action:payload.action,key});
-  if(activeSession!==session||!connected)throw Error('Staff session ended.');
+  if(activeSession!==session||!connected)throw Error('Session ended.');
   return data;
  }
 });
@@ -245,7 +245,7 @@ function scannerView(){
 }
 function dashboardView(){
  document.querySelector('main').hidden=true;document.querySelector('.topbar').hidden=true;$('dashboard-view').hidden=false;
- if(!dashboardFrame.getAttribute('src'))dashboardFrame.src='dashboard.html?v=20261206-pink-settings';
+ if(!dashboardFrame.getAttribute('src'))dashboardFrame.src='dashboard.html?v=20261206-checkin-portal';
  else shareDashboardLogin();
 }
 dashboardFrame.addEventListener('load',()=>{dashboardLoaded=true;dashboardFrame.hidden=false;$('dashboard-loading').hidden=true;shareDashboardLogin();});
