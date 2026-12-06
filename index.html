@@ -22,9 +22,9 @@ footer.developer-contact{width:calc(100% - 32px);max-width:900px;margin:32px aut
 <main><header><div class="eyebrow">CHECK-IN PORTAL</div><h1 id="event-title">Attendance System Checker</h1><p>Scan a guest’s invitation to view their table and record their arrival.</p></header>
 <section id="setup"><h2>Portal login</h2>
 <label for="api">Apps Script Web app URL</label><input id="api" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-<label for="key">Private access key</label><input id="key" type="password" autocomplete="off">
+<label for="key">Key pass</label><input id="key" type="password" autocomplete="off">
 <label for="staff">Your name</label><input id="staff" maxlength="80" autocomplete="name">
-<button id="connect">Connect to attendance system</button><p class="small">Get the private access key from the organiser. Your login is reused between the scanner and dashboard in this tab. Google may take a moment to connect on the first visit.</p></section>
+<button id="connect">Connect to attendance system</button><p class="small">Get the key pass from the organiser. Your login is reused between the scanner and dashboard in this tab. Google may take a moment to connect on the first visit.</p></section>
 <section id="scan" hidden><div class="eyebrow">RECEPTION DESK</div><h2>Guest check-in</h2>
 <div class="counts"><div><strong id="arrived">0</strong><span>GUEST RECORDS ARRIVED</span></div><div><strong id="total">0</strong><span>GUEST RECORDS</span></div></div>
 <p id="pax-counts" class="small"></p><div class="name-search"><h3>Find guests</h3><p>Search by name or table number. Examples: Aelly or Table 7.</p><label for="guest-search">Guest name or table number</label><div class="search-controls"><input id="guest-search" type="search" placeholder="Name or table number" maxlength="100" autocomplete="off"><button id="search-guests">Search</button></div><p id="search-status" class="search-status" role="status" aria-live="polite"></p><div id="search-results"></div></div>
@@ -149,7 +149,7 @@ $('connect').onclick=async()=>{
  const s=++session;
  try{
   base=$('api').value.trim();key=$('key').value.trim();staff=$('staff').value.trim();
-  if(!key||!staff)throw Error('Enter the access key and your name.');
+  if(!key||!staff)throw Error('Enter the key pass and your name.');
   $('connect').disabled=true;message('Connecting to Google attendance…');
   await connectBridge(base);
   const j=await(await api('/api/stats')).json();if(s!==session)return;
@@ -227,7 +227,7 @@ window.SainsDashboardConnection=Object.freeze({
  request:async payload=>{
   if(!connected||!bridge.peer)throw Error('Scanner connection is unavailable. Return to the scanner to reconnect.');
   if(!payload||!['stats','dashboard','export'].includes(payload.action))throw Error('Unsupported dashboard request.');
-  if(payload.key!==key)throw Error('Incorrect access key.');
+  if(payload.key!==key)throw Error('Incorrect key pass.');
   const activeSession=session;
   const data=await bridge.request({action:payload.action,key});
   if(activeSession!==session||!connected)throw Error('Session ended.');
