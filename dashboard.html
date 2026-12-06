@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:light;--red:#ae3865;--muted:#735d69;color:#392833;background:#fff5f8}body{background:radial-gradient(ellipse at top,#fbe0eb,transparent 65%),#fff7fa;color:#392833}section,.metric,.guest-match,.counts div{background:#fff;border-color:#edd5e0;box-shadow:0 8px 24px #94395709}input,select{background:#fffafd;color:#392833;border-color:#dcb8c8}label,summary,td,.metric b,.table-label,.developer-contact strong{color:#392833}button{background:#a93562;color:white}button:hover{background:#8e2851}.secondary,.dashboard-link,.nav-button,#disconnect,#refresh,#export,#clear-table{background:#f8e5ed;color:#71324d;border-color:#dfb6c8}.secondary:hover,.dashboard-link:hover,.nav-button:hover{background:#efd0de}.eyebrow,header p,.search-status,#message,#table-selection{color:#943957!important}.table{color:#a93562}#result{background:#fff0f6;border-color:#d89bb5}.success,.pill{color:#26704c}.warning{color:#87590b}.table-card{background:#fff9fc;border-color:#e4c6d3}.table-card:hover,.table-card[aria-pressed=true]{background:#f8e0eb;border-color:#ae3865}.table-face{background:#f6d9e6;border-color:#d7a3ba}.table-ratio{color:#71324d}th{background:#fae9f0;color:#624652}tbody tr:hover{background:#fff4f8}.table-caption,.status,footer.developer-contact,.developer-contact a{color:#735d69}.seat{background:#dfced6;border-color:#fff}.seat.arrived{background:#b43f70}.name-search,th,td,.scroll{border-color:#ead0dc}input:focus{outline-color:#ae3865}.guest-match[data-arrived=true]{border-left:4px solid #438769}#event-settings{margin:12px 0;padding:16px;background:#fff;border:1px solid #e4c6d3;border-radius:12px}#event-settings button{width:auto}.settings-note{font-size:12px}button:disabled{opacity:.65}
 </style><header><nav><a class="nav-button" href="index.html">Open scanner</a> <a id="dashboard-settings" class="nav-button" href="index.html#settings">Settings</a></nav><p>Attendance System Checker</p><h1>Attendance dashboard</h1></header>
-<main><section id="connection"><h2>Connect to attendance</h2><div class="connection-fields"><label>Apps Script web app URL<input id="endpoint" type="url" size="48"></label><label>Staff access key<input id="key" type="password" autocomplete="off"></label><button id="connect">Connect</button><button id="disconnect" disabled>Log out</button></div><p id="status" class="status" role="status">Connect to view live attendance. Updates automatically about every 10 seconds while this page is visible.</p></section>
+<main><section id="connection"><h2>Connect to attendance</h2><div class="connection-fields"><label>Apps Script web app URL<input id="endpoint" type="url" size="48"></label><label>Access key<input id="key" type="password" autocomplete="off"></label><button id="connect">Connect</button><button id="disconnect" disabled>Log out</button></div><p id="status" class="status" role="status">Connect to view live attendance. Updates automatically about every 10 seconds while this page is visible.</p></section>
 <div class="metrics"><div class="metric">Invited guests<b id="total">—</b></div><div class="metric">Checked in<b id="arrived">—</b></div><div class="metric">Still to arrive<b id="remaining">—</b></div><div class="metric">Attendance<b id="rate">—</b></div></div>
 <div class="layout"><section><div class="section-top"><h2>Attendance by table</h2><button id="clear-table" hidden>Show all tables</button></div><p class="section-note">Select a table to view its guests. Pink markers show arrivals; grey markers show guests still to arrive. Markers represent guest counts, not seating positions. Up to 10 markers are shown per table.</p><div id="tables"><div class="empty">Connect to load your tables.</div></div></section><section><h2>Guest attendance</h2><p id="table-selection" hidden></p><div class="controls"><input id="search" aria-label="Search name or agency" placeholder="Search name or agency"><select id="filter" aria-label="Arrival filter"><option value="all">Everyone</option><option value="yes">Checked in</option><option value="no">Not yet arrived</option></select><button id="refresh" disabled>Refresh</button><button id="export" disabled>Download CSV</button></div><div class="scroll"><table><thead><tr><th>GUEST / AGENCY</th><th>TABLE</th><th>PAX</th><th>STATUS</th><th>ARRIVAL</th><th>USHER</th></tr></thead><tbody id="guests"><tr><td colspan="6">Connect to load guests.</td></tr></tbody></table></div></section></div></main><footer class="developer-contact"><strong>Developer Contact:</strong><br>Aelly Najwa Binti Ahmad Rais<br><a href="tel:+601123450059">01123450059</a></footer>
 <script src="public-config.js"></script><script src="sheet-bridge.js?v=20261026-shared3"></script><script>
@@ -93,7 +93,7 @@ async function refresh(){
   status('Updated '+time(data.updated_at||new Date().toISOString())+' MYT · auto-updates about every 10 seconds');
  }catch(e){
   if(run!==generation)return;
-  if(staffSession.isAuthError(e)){logout();if(inPortal)window.parent.postMessage({type:'sains-portal-logout'},location.origin);status('Staff key was rejected. Please log in with the current key.',true);return;}
+  if(staffSession.isAuthError(e)){logout();if(inPortal)window.parent.postMessage({type:'sains-portal-logout'},location.origin);status('Access key was rejected. Please log in with the current key.',true);return;}
   failures++;status('Attendance may be outdated. Retrying automatically in 30 seconds. '+e.message,true);
  }finally{if(run===generation){busy=false;scheduleRefresh();}}
 }
@@ -101,8 +101,8 @@ async function connect(saved=null){
  if(connecting||connected)return;const run=++generation;connecting=true;connectionUI(false);
  try{
   endpoint=saved?.endpoint||el('endpoint').value.trim();staffKey=saved?.key||el('key').value.trim();
-  if(!staffKey)throw Error('Enter the staff access key.');
-  status(inPortal?'Loading attendance through the scanner…':saved?'Restoring your staff session…':'Connecting…');await bridge.connect(endpoint);
+  if(!staffKey)throw Error('Enter the access key.');
+  status(inPortal?'Loading attendance through the scanner…':saved?'Restoring your session…':'Connecting…');await bridge.connect(endpoint);
   if(run!==generation)return;
   await bridge.request({action:'stats',key:staffKey});if(run!==generation)return;
   const existing=staffSession.read();
@@ -114,7 +114,7 @@ async function connect(saved=null){
   if(staffSession.isAuthError(e))staffSession.clear();
   staffKey='';connected=false;connecting=false;bridge.close();connectionUI(false);
   if(inPortal&&staffSession.isAuthError(e))window.parent.postMessage({type:'sains-portal-logout'},location.origin);
-  status(e.message+(staffSession.isAuthError(e)?' Enter the current staff key.':(inPortal?' Retrying automatically; you can return to the scanner.':' Your saved login is retained for connection errors. Press Connect to retry.')),true);
+  status(e.message+(staffSession.isAuthError(e)?' Enter the current access key.':(inPortal?' Retrying automatically; you can return to the scanner.':' Your saved login is retained for connection errors. Press Connect to retry.')),true);
  }finally{if(run===generation){connecting=false;connectionUI(connected);}}
 }
 el('connect').onclick=()=>connect(el('key').value.trim()?null:staffSession.read());
