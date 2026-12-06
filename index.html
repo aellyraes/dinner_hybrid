@@ -15,23 +15,25 @@
 footer.developer-contact{width:calc(100% - 32px);max-width:900px;margin:32px auto 0;padding:24px 16px 28px;border-top:1px solid #36363f;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.85;letter-spacing:0;color:#a9a9b2;overflow-wrap:anywhere}
 .developer-contact strong{display:inline-block;color:#f5f5f5;margin-bottom:5px}.developer-contact a{color:#e8e8ed;text-decoration:underline;text-underline-offset:3px}.developer-contact a:hover{color:#ff5267}
 @media(max-width:520px){.sains-brand{padding-top:20px}.sains-brand img{width:220px}footer.developer-contact{font-size:11px}}
-</style><style>.topbar{display:flex;flex-wrap:wrap;gap:10px}.topbar .dashboard-link{justify-content:center}@media(max-width:420px){.topbar .dashboard-link{flex:1;font-size:12px;padding:10px}}</style></head><body>
+</style><style>.topbar{display:flex;flex-wrap:wrap;gap:10px}.topbar .dashboard-link{justify-content:center}@media(max-width:420px){.topbar .dashboard-link{flex:1;font-size:12px;padding:10px}}</style><style>
+:root{color-scheme:light;--red:#ae3865;--muted:#735d69;color:#392833;background:#fff5f8}body{background:radial-gradient(ellipse at top,#fbe0eb,transparent 65%),#fff7fa;color:#392833}section,.metric,.guest-match,.counts div{background:#fff;border-color:#edd5e0;box-shadow:0 8px 24px #94395709}input,select{background:#fffafd;color:#392833;border-color:#dcb8c8}label,summary,td,.metric b,.table-label,.developer-contact strong{color:#392833}button{background:#a93562;color:white}button:hover{background:#8e2851}.secondary,.dashboard-link,.nav-button,#disconnect,#refresh,#export,#clear-table{background:#f8e5ed;color:#71324d;border-color:#dfb6c8}.secondary:hover,.dashboard-link:hover,.nav-button:hover{background:#efd0de}.eyebrow,header p,.search-status,#message,#table-selection{color:#943957!important}.table{color:#a93562}#result{background:#fff0f6;border-color:#d89bb5}.success,.pill{color:#26704c}.warning{color:#87590b}.table-card{background:#fff9fc;border-color:#e4c6d3}.table-card:hover,.table-card[aria-pressed=true]{background:#f8e0eb;border-color:#ae3865}.table-face{background:#f6d9e6;border-color:#d7a3ba}.table-ratio{color:#71324d}th{background:#fae9f0;color:#624652}tbody tr:hover{background:#fff4f8}.table-caption,.status,footer.developer-contact,.developer-contact a{color:#735d69}.seat{background:#dfced6;border-color:#fff}.seat.arrived{background:#b43f70}.name-search,th,td,.scroll{border-color:#ead0dc}input:focus{outline-color:#ae3865}.guest-match[data-arrived=true]{border-left:4px solid #438769}#event-settings{margin:12px 0;padding:16px;background:#fff;border:1px solid #e4c6d3;border-radius:12px}#event-settings button{width:auto}.settings-note{font-size:12px}button:disabled{opacity:.65}
+</style></head><body>
 <nav class="topbar" aria-label="Main navigation"><a class="dashboard-link" href="dashboard.html">Open dashboard</a><a class="dashboard-link" href="guest-info.html#layout" target="_blank" rel="noopener">View Table Layout</a></nav>
-<main><header><div class="eyebrow">STAFF CHECK-IN PORTAL</div><h1>Attendance System Checker</h1><p>Scan a guest’s invitation to view their table and record their arrival.</p></header>
+<main><header><div class="eyebrow">STAFF CHECK-IN PORTAL</div><h1 id="event-title">Attendance System Checker</h1><p>Scan a guest’s invitation to view their table and record their arrival.</p></header>
 <section id="setup"><h2>Staff connection</h2>
 <label for="api">Apps Script Web app URL</label><input id="api" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
 <label for="key">Private staff key</label><input id="key" type="password" autocomplete="off">
 <label for="staff">Your staff name</label><input id="staff" maxlength="80" autocomplete="name">
 <button id="connect">Connect to attendance system</button><p class="small">Get the private STAFF_KEY from the organiser. Your login is reused between the scanner and dashboard in this tab. Google may take a moment to connect on the first visit.</p></section>
 <section id="scan" hidden><div class="eyebrow">RECEPTION DESK</div><h2>Guest check-in</h2>
-<div class="counts"><div><strong id="arrived">0</strong><span>ARRIVED</span></div><div><strong id="total">0</strong><span>INVITED</span></div></div>
-<div class="name-search"><h3>Find guests</h3><p>Search by name, table number or agency. Examples: Aelly or Table 7.</p><label for="guest-search">Guest name, table number or agency</label><div class="search-controls"><input id="guest-search" type="search" placeholder="Name, table number or agency" maxlength="100" autocomplete="off"><button id="search-guests">Search</button></div><p id="search-status" class="search-status" role="status" aria-live="polite"></p><div id="search-results"></div></div>
+<details id="event-settings"><summary>Event settings</summary><label for="event-name">Event name</label><input id="event-name" maxlength="100" placeholder="e.g. Wedding Reception"><button id="save-event">Save event name</button><p id="settings-status" class="settings-note" role="status">Shared with all staff using this system.</p></details><div class="counts"><div><strong id="arrived">0</strong><span>GUEST RECORDS ARRIVED</span></div><div><strong id="total">0</strong><span>GUEST RECORDS</span></div></div>
+<p id="pax-counts" class="small"></p><div class="name-search"><h3>Find guests</h3><p>Search by name or table number. Examples: Aelly or Table 7.</p><label for="guest-search">Guest name or table number</label><div class="search-controls"><input id="guest-search" type="search" placeholder="Name or table number" maxlength="100" autocomplete="off"><button id="search-guests">Search</button></div><p id="search-status" class="search-status" role="status" aria-live="polite"></p><div id="search-results"></div></div>
 <button id="camera">Start camera</button><button id="stop" class="secondary" hidden>Stop camera</button><div id="reader"></div>
 <label for="image">Or scan a saved QR image</label><input type="file" id="image" accept="image/*">
 <details><summary>Enter QR text manually</summary><label for="manual">Guest QR token</label><input id="manual" placeholder="Paste the full QR text" autocomplete="off"><button id="submit">Check in guest</button></details>
 <button id="retry" class="secondary" hidden>Retry / scan next guest</button>
 <button id="export" class="secondary">Download attendance CSV</button><button id="disconnect" class="secondary">Log out</button></section>
-<section id="result" hidden aria-live="polite"><div id="status" class="eyebrow"></div><h2 id="guest"></h2><div class="small">ASSIGNED TABLE</div><div id="table" class="table"></div><p id="time"></p><button id="next">Scan next guest</button><button id="find-next" class="secondary">Find another guest</button></section>
+<section id="result" hidden aria-live="polite"><div id="status" class="eyebrow"></div><h2 id="guest"></h2><div class="small">ASSIGNED TABLE</div><div id="table" class="table"></div><p id="result-pax"></p><p id="time"></p><button id="next">Scan next guest</button><button id="find-next" class="secondary">Find another guest</button></section>
 <p id="message" role="status" aria-live="polite"></p>
 <footer class="developer-contact"><strong>Developer Contact:</strong><br>Aelly Najwa Binti Ahmad Rais<br><a href="tel:+601123450059">01123450059</a></footer></main>
 <div id="dashboard-view" hidden style="width:100%;min-height:100vh"><iframe id="dashboard-frame" title="Attendance dashboard" style="width:100%;height:100vh;height:100dvh;border:0;display:block" hidden></iframe><p id="dashboard-loading" role="status" style="padding:24px;text-align:center">Opening dashboard…</p></div>
@@ -56,6 +58,8 @@ if(window.SAINS_APPS_SCRIPT_URL){
  $('api').value=window.SAINS_APPS_SCRIPT_URL;
  connectBridge(window.SAINS_APPS_SCRIPT_URL).catch(()=>{});
 }
+function applyStats(j){if(j.event_name){$('event-title').textContent=j.event_name;$('event-name').value=j.event_name;document.title=j.event_name;} $('pax-counts').textContent=j.pax_total===undefined?'Deploy the updated Apps Script to show Pax.':'Pax arrived: '+j.pax_arrived+' / '+j.pax_total+' · Each check-in includes the whole party. Blank Pax is excluded.';}
+$('save-event').onclick=async()=>{if(!connected)return;const b=$('save-event');b.disabled=true;try{const j=await bridge.request({action:'save_settings',key,event_name:$('event-name').value.trim()});$('event-title').textContent=j.event_name;document.title=j.event_name;$('settings-status').textContent='Saved for all staff.';}catch(e){$('settings-status').textContent=e.message;}finally{b.disabled=false;}};
 function message(text){$('message').textContent=text;}
 function active(s){return connected&&s===session;}
 function working(){return busy||searching||cameraStarting||decoding;}
@@ -73,20 +77,20 @@ async function api(path,options={}){
  const data=await bridge.request({action:actions[path],key,...(options.body?JSON.parse(options.body):{})});
  return {json:async()=>data,blob:async()=>new Blob([data.csv||''],{type:'text/csv;charset=utf-8'})};
 }
-async function refresh(s=session){const j=await(await api('/api/stats')).json();if(active(s)){$('total').textContent=j.total;$('arrived').textContent=j.arrived;}}
+async function refresh(s=session){const j=await(await api('/api/stats')).json();if(active(s)){$('total').textContent=j.total;$('arrived').textContent=j.arrived;applyStats(j);}}
 async function stop(){
  cameraPaused=false;
  if(stopPromise)return stopPromise;
  stopPromise=(async()=>{try{if(scanner&&scanner.isScanning)await scanner.stop();}finally{$('stop').hidden=!(scanner&&scanner.isScanning);}})();
  try{await stopPromise;}finally{stopPromise=null;syncControls();}
 }
-function showGuestResult(j){
+function showGuestResult(j,scroll=true){
  if(!j.is_test)staffSession.arrival(base);
  $('status').textContent=(j.is_test?'TEST PASS · ':'')+(j.status==='checked_in'?'CHECK-IN CONFIRMED':'ALREADY CHECKED IN');
  $('status').className='eyebrow '+(j.status==='checked_in'?'success':'warning');
- $('guest').textContent=j.name;$('table').textContent=j.table_number;
+ $('result-pax').textContent='Pax: '+(j.pax??'Not set');$('guest').textContent=j.name;$('table').textContent=j.table_number;
  $('time').textContent='Recorded '+new Date(j.checked_in_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})+' · '+j.checked_in_by;
- $('result').hidden=false;message('');$('result').scrollIntoView({behavior:'smooth',block:'center'});
+ $('result').hidden=false;message('');if(scroll)$('result').scrollIntoView({behavior:'smooth',block:'center'});
  if(navigator.vibrate)navigator.vibrate(100);
  // Count refresh must never hold the check-in controls locked.
  refresh().catch(()=>{});
@@ -102,7 +106,7 @@ async function check(text){
   if(!/^SAINS26:[A-Za-z0-9_-]{32}$/.test(qr))throw Error('This QR code is not recognised by the attendance system.');
   const j=await(await api('/api/check-in',{body:JSON.stringify({qr,staff})})).json();
   if(active(s))showGuestResult(j);
- }catch(e){if(active(s)){message(e.message+' You can search by name, table or agency or scan again. If the request timed out, check the same guest again; existing arrivals are preserved.');$('retry').hidden=false;}}
+ }catch(e){if(active(s)){message(e.message+' You can search by name or table or scan again. If the request timed out, check the same guest again; existing arrivals are preserved.');$('retry').hidden=false;}}
  finally{if(s===session){busy=false;syncControls();}}
 }
 $('guest-search').oninput=clearSearch;
@@ -116,16 +120,16 @@ $('search-guests').onclick=async()=>{
   await stop();if(!active(s))return;
   const data=await bridge.request({action:'search_guests',key,query});
   if(!active(s)||version!==searchVersion)return;
-  $('search-status').textContent=data.total?(data.truncated?'Some matches are not shown. Narrow your search by name, table or agency, table or agency.':data.total+(data.match_type==='table'?' guest(s) at this table. ':' matching guest(s). ')+'Confirm the name, agency and table before check-in.'):'No matching guests. Check the name, agency or exact table label.';
+  $('search-status').textContent=data.total?(data.truncated?'Some matches are not shown. Narrow your search by name or table, table or agency.':data.total+(data.match_type==='table'?' guest(s) at this table. ':' matching guest(s). ')+'Confirm the name and table before check-in.'):'No matching guests. Check the name or exact table label.';
   for(const guest of data.guests){
    const card=document.createElement('div');card.className='guest-match';
    const title=document.createElement('h4');title.textContent=guest.name;card.append(title);
-   const detail=document.createElement('p');detail.textContent=[guest.designation,guest.agency].filter(Boolean).join(' · ')||'No designation or agency recorded';card.append(detail);
+   const detail=document.createElement('p');detail.textContent='Pax: '+(guest.pax??'Not set');card.append(detail);
    const table=document.createElement('p');table.textContent='Table: '+(guest.table_number||'Not assigned');card.append(table);
    const state=document.createElement('p');state.textContent=guest.checked_in?'Already checked in'+(guest.checked_in_at?' · '+new Date(guest.checked_in_at).toLocaleString():''):'Not yet checked in';card.append(state);
    const button=document.createElement('button');button.textContent=guest.checked_in?'View check-in / table':'Check in this guest';button.dataset.unavailable=String(!guest.guest_id||!guest.table_number);button.disabled=button.dataset.unavailable==='true';
    if(!guest.guest_id){const note=document.createElement('p');note.textContent='Ask the organiser to run setupSystem to prepare this guest.';card.append(note);}
-   button.onclick=()=>checkSelectedGuest(guest,version);card.append(button);$('search-results').append(card);
+   card.dataset.guestId=guest.guest_id;card.dataset.arrived=String(guest.checked_in);state.className='guest-state';button.onclick=()=>checkSelectedGuest(guest,version);card.append(button);$('search-results').append(card);
   }
  }catch(e){if(active(s)&&version===searchVersion)$('search-status').textContent=e.message+' Try Search again.';}
  finally{if(s===session){searching=false;syncControls();}}
@@ -136,7 +140,7 @@ async function checkSelectedGuest(guest,version){
  const s=session;busy=true;clearResult();syncControls();message('Checking guest…');
  try{
   const data=await bridge.request({action:'checkin_by_id',key,staff,guest_id:guest.guest_id,expected_name:guest.name,expected_table:guest.table_number});
-  if(active(s)){clearSearch();showGuestResult(data);}
+  if(active(s)){guest.checked_in=true;guest.checked_in_at=data.checked_in_at;guest.checked_in_by=data.checked_in_by;for(const card of $('search-results').children){if(card.dataset.guestId===guest.guest_id){card.dataset.arrived='true';card.querySelector('.guest-state').textContent='Checked in · '+new Date(data.checked_in_at).toLocaleTimeString();card.querySelector('button').textContent='View check-in / table';}}showGuestResult(data,false);$('search-status').textContent=guest.name+' checked in. Continue with the next guest below.';}
  }catch(e){if(active(s)){message(e.message+' Search again or scan the guest QR. Repeat check-ins preserve the first arrival.');$('retry').hidden=false;}}
  finally{if(s===session){busy=false;syncControls();}}
 }
@@ -150,8 +154,8 @@ $('connect').onclick=async()=>{
   await connectBridge(base);
   const j=await(await api('/api/stats')).json();if(s!==session)return;
   const remembered=staffSession.save({endpoint:base,key,staff});
-  connected=true;$('total').textContent=j.total;$('arrived').textContent=j.arrived;
-  $('key').value='';$('setup').hidden=true;$('scan').hidden=false;message(remembered?'Connected. Scan a QR or search by name, table or agency.':'Connected. Scanner and dashboard share this login. Your browser may require login after a page reload.');syncControls();
+  connected=true;$('total').textContent=j.total;$('arrived').textContent=j.arrived;applyStats(j);
+  $('key').value='';$('setup').hidden=true;$('scan').hidden=false;message(remembered?'Connected. Scan a QR or search by name or table.':'Connected. Scanner and dashboard share this login. Your browser may require login after a page reload.');syncControls();
  }catch(e){if(s===session){if(staffSession.isAuthError(e))staffSession.clear();key='';connected=false;bridge.close();warmPromise=null;warmEndpoint='';$('setup').hidden=false;message(e.message);}}
  finally{if(s===session)$('connect').disabled=false;}
 };
@@ -177,13 +181,13 @@ $('image').onchange=async e=>{
  const file=e.target.files[0];if(!file||!connected||working()){e.target.value='';return;}
  const s=session;let text;decoding=true;syncControls();
  try{await stop();if(!active(s))return;if(typeof Html5Qrcode==='undefined')throw Error('Scanner library could not load.');scanner=scanner||new Html5Qrcode('reader');text=await scanner.scanFile(file,false);}
- catch(e){if(active(s))message(e.message||'QR image could not be read. You can search by name, table or agency.');}
+ catch(e){if(active(s))message(e.message||'QR image could not be read. You can search by name or table.');}
  finally{e.target.value='';if(s===session){decoding=false;syncControls();}}
  if(text&&active(s))await check(text);
 };
 $('submit').onclick=()=>check($('manual').value);
 $('next').onclick=()=>{if(working()||!connected)return;clearSearch();$('guest-search').value='';clearResult();$('camera').click();};
-$('find-next').onclick=()=>{if(working()||!connected)return;clearResult();clearSearch();$('guest-search').value='';$('guest-search').scrollIntoView({behavior:'smooth',block:'center'});$('guest-search').focus();};
+$('find-next').onclick=()=>{if(working()||!connected)return;clearResult();$('guest-search').scrollIntoView({behavior:'smooth',block:'center'});$('guest-search').focus();};
 $('retry').onclick=()=>{$('next').click();};
 $('export').onclick=async()=>{const s=session;try{const blob=await(await api('/api/export')).blob();if(!active(s))return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='attendance.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){if(active(s))message(e.message);}};
 $('disconnect').onclick=async()=>{
@@ -258,3 +262,4 @@ document.querySelector('.dashboard-link').addEventListener('click',async e=>{
 });
 restoreStaffSession();
 </script></body></html>
+
