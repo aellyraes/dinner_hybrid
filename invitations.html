@@ -30,7 +30,32 @@ function render(){el('list').replaceChildren();const q=el('search').value.toLowe
  'Sila scan QR di meja pendaftaran untuk mengesahkan kehadiran anda.',
  '',
  url
-].join('\n');a.href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);actions.append(a);}else{const note=document.createElement('p');note.textContent='Add a valid phone number in the Sheet to open WhatsApp. Use international format, e.g. 60123456789.';card.append(note);}
+].join('\n');const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const base=mobile?'https://wa.me/'+phone+'?text=':'https://web.whatsapp.com/send?phone='+phone+'&text=';
+ a.href=base+encodeURIComponent(message);
+ const copyMessage=document.createElement('button');
+ copyMessage.type='button';
+ copyMessage.textContent='Copy message';
+ copyMessage.onclick=async()=>{
+   try{
+     await navigator.clipboard.writeText(message);
+     copyMessage.textContent='Message copied';
+     setTimeout(()=>copyMessage.textContent='Copy message',2000);
+   }catch{
+     const box=document.createElement('textarea');
+     box.readOnly=true;
+     box.rows=12;
+     box.style.width='100%';
+     box.setAttribute('aria-label','Select and copy the invitation message');
+     box.value=message;
+     card.append(box);
+     box.focus();
+     box.select();
+     copyMessage.onclick=()=>{box.focus();box.select();};
+     copyMessage.textContent='Select message';
+   }
+ };
+ actions.append(a,copyMessage);}else{const note=document.createElement('p');note.textContent='Add a valid phone number in the Sheet to open WhatsApp. Use international format, e.g. 60123456789.';card.append(note);}
  }else{const note=document.createElement('p');note.textContent='Run setupSystem in Apps Script to prepare this guest’s QR token.';card.append(note);}el('list').append(card);
  }if(!el('list').children.length)el('list').textContent='No matching guests.';}
 async function load(){if(loading)return;const saved=SainsStaffSession.read();if(!saved){el('status').textContent='Log in through Open scanner first, then return here.';return;}loading=true;el('reload').disabled=true;el('status').textContent='Loading invitations…';try{if(!bridge.peer)await bridge.connect(saved.endpoint);const data=await bridge.request({action:'invitations',key:saved.key});guests=data.guests;eventName=data.event_name;render();el('status').textContent=guests.length+' guest records loaded. No messages have been sent by this page.';}catch(e){guests=[];render();el('status').textContent=e.message+' Make sure the new Apps Script version is deployed.';}finally{loading=false;el('reload').disabled=false;}}
