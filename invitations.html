@@ -9,7 +9,7 @@
 'use strict';
 const el=id=>document.getElementById(id),bridge=new SainsSheetBridge();let guests=[],eventName='',loading=false;
 function phoneNumber(value){let s=String(value||'').trim();if(!/^[+\d\s().-]+$/.test(s))return '';s=s.replace(/[^\d]/g,'');if(s.startsWith('00'))s=s.slice(2);if(s.startsWith('0'))s='60'+s.slice(1);return /^[1-9]\d{7,14}$/.test(s)?s:'';}
-function invitationLink(g){const u=new URL('invitation.html',location.href);u.hash=g.token;return u.href;}
+function invitationLink(g){const u=new URL('invitation.html',location.href);const snapshot=[eventName,g.name,g.table_number,g.pax];u.hash=g.token+'~'+encodeURIComponent(JSON.stringify(snapshot)).replace(/~/g,'%7E');return u.href;}
 function render(){el('list').replaceChildren();const q=el('search').value.toLowerCase().trim();for(const g of guests.filter(g=>(g.name+' '+g.table_number+' '+g.phone).toLowerCase().includes(q))){
  const card=document.createElement('article'),h=document.createElement('h2'),info=document.createElement('p'),actions=document.createElement('div');h.textContent=g.name;info.textContent='Table: '+(g.table_number||'Not assigned')+' · Pax: '+(g.pax??'Not set')+' · Phone: '+(g.phone||'Not set');actions.className='actions';card.append(h,info,actions);
  const prepared=/^[A-Za-z0-9_-]{32}$/.test(g.token);
