@@ -7,7 +7,7 @@ small{letter-spacing:.18em;text-transform:uppercase;color:#95556a;font-size:11px
 h1{font:normal clamp(32px,8vw,42px)/1.12 Georgia;margin:15px 0}i{color:#b5617d}p{font-size:14px;color:#764e60}hr{border:0;border-top:1px solid #efd7dc;margin:25px 0}label{display:block;text-align:left;font-weight:600}
 button,input{display:block;width:100%;font:inherit;padding:13px;border-radius:12px;border:1px solid #ddb9c6;margin:10px 0;color:inherit}
 button{background:#993858;color:white;border:none;font-weight:600;cursor:pointer}button:disabled{opacity:.65}button.alt{color:#843350;background:#f8e6eb}h2{font:normal 28px Georgia;overflow-wrap:anywhere}strong{display:block;font-size:36px;color:#993858;overflow-wrap:anywhere}button{overflow-wrap:anywhere}
-body.compact{padding:0;min-height:0;background:white}body.compact main{padding:12px;border:none;border-radius:0;box-shadow:none;background:white}body.compact main> :is(small,h1,p,hr){display:none}</style>
+body.compact{padding:0;min-height:0;background:white}body.compact main{padding:12px;border:none;border-radius:0;box-shadow:none;background:white}body.compact main> :is(small,h1,p,hr){display:none}#result strong+strong{font-size:21px;background:#f9e5eb;border-radius:14px;padding:6px 16px;width:fit-content;margin:8px auto 16px}</style>
 <main>
 <small>Majlis Perkahwinan</small>
 <h1>Zulhafiz <i>&amp;</i><br> Khairunnisa</h1>
@@ -39,7 +39,7 @@ function show(g){
  clearResult();form.hidden=true;
  add('small','Selamat datang');add('h2',input.value.trim());
  add('strong',g.table?'Meja '+g.table:'Meja belum ditetapkan');
- add('p','Jumlah tetamu: '+(g.pax?g.pax+' pax':'Belum ditetapkan'));
+ add('strong',g.pax?String(g.pax).replace(/\s*pax$/i,'')+' pax':'Pax belum ditetapkan');
  add('p',g.status==='checked_in'?'✓ Kehadiran berjaya direkodkan.':g.status==='already_checked_in'?'✓ Kehadiran sudah direkodkan.':'Sila daftar kehadiran di kaunter.');
  if(g.status && window.parent!==window)parent.postMessage('arrival-saved',location.origin);add('button','Cari nama lain',reset);
  timer=setTimeout(reset,90000)
