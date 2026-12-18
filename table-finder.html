@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>aelstudio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#50283c;background:radial-gradient(ellipse at top,#f9dfe7,transparent 72%),#fff9f8;min-height:100svh;padding:6vh 16px;text-align:center;font:16px/1.55 system-ui}
+main{max-width:460px;margin:auto;background:#fffcfa;border:1px solid #ecd0d7;border-radius:120px 120px 24px 24px;box-shadow:0 16px 54px #89304f12;padding:42px clamp(18px,5vw,34px) 26px}
+small{letter-spacing:.18em;text-transform:uppercase;color:#95556a;font-size:11px;font-weight:600}
+h1{font:normal clamp(32px,8vw,42px)/1.12 Georgia;margin:15px 0}i{color:#b5617d}p{font-size:14px;color:#764e60}hr{border:0;border-top:1px solid #efd7dc;margin:25px 0}label{display:block;text-align:left;font-weight:600}
+button,input{display:block;width:100%;font:inherit;padding:13px;border-radius:12px;border:1px solid #ddb9c6;margin:10px 0;color:inherit}
+button{background:#993858;color:white;border:none;font-weight:600;cursor:pointer}button:disabled{opacity:.65}button.alt{color:#843350;background:#f8e6eb}h2{font:normal 28px Georgia;overflow-wrap:anywhere}strong{display:block;font-size:36px;color:#993858;overflow-wrap:anywhere}button{overflow-wrap:anywhere}
+</style>
+<main>
+<small>Majlis Perkahwinan</small>
+<h1>Zulhafiz <i>&amp;</i><br> Khairunnisa</h1>
+<p>Ahad, 20 Disember 2026 · 10:00 pagi<br>Dewan Cats FM, Jalan Bako</p><hr>
+<form><label for="guest">Nama penuh seperti dalam jemputan</label>
+<input id="guest" required minlength="2" maxlength="100" autocomplete="off" placeholder="Masukkan nama penuh" enterkeyhint="search">
+<button id="go">Semak nombor meja</button></form>
+<section aria-live="polite" id="result"></section>
+<p>Jika nama tiada atau sama dengan tetamu lain, sila rujuk petugas di kaunter pendaftaran.</p>
+</main>
+<script src="public-config.js"></script><script src="sheet-bridge.js"></script>
+<script>
+const $=id=>document.getElementById(id), form=document.querySelector('form'),out=$('result'),input=$('guest');
+let bridge,ready,timer;
+function connect(){
+ bridge=new SainsSheetBridge();
+ ready=bridge.connect(window.SAINS_APPS_SCRIPT_URL).then(()=>true,()=>false);
+}
+connect();
+function add(tag,text,click){
+ const el=document.createElement(tag);el.textContent=text;
+ if(click){el.onclick=click;el.className='alt'}out.append(el);
+}
+function clearResult(){clearTimeout(timer);out.replaceChildren();form.hidden=false}
+function reset(){clearResult();form.reset();input.focus()}
+input.oninput=clearResult;
+function show(g){
+ clearResult();form.hidden=true;
+ add('small','Selamat datang');add('h2',input.value.trim());
+ add('strong',g.table?'Meja '+g.table:'Meja belum ditetapkan');
+ add('p','Jumlah tetamu: '+(g.pax?g.pax+' pax':'Belum ditetapkan'));
+ add('p','Sila daftar kehadiran di kaunter.');add('button','Cari nama lain',reset);
+ timer=setTimeout(reset,90000)
+}
+form.onsubmit=async e=>{
+ e.preventDefault();clearResult();
+ const name=input.value.trim();
+ if(name.length<2)return add('p','Masukkan sekurang-kurangnya dua huruf.');
+ input.disabled=$('go').disabled=true;out.textContent='Sedang mencari…';
+ try{
+ if(!await ready)throw Error();
+ const data=await bridge.request({action:'find_table',name});
+ out.replaceChildren();
+ if(data.reason)add('p',data.reason);
+ else if(data.matches.length===1)show(data.matches[0]);
+ else add('p','Nama tidak dijumpai. Semak ejaan atau cuba nama penuh.');
+ }catch{out.textContent='Carian tidak tersedia. Cuba lagi atau rujuk kaunter pendaftaran.';bridge.close();connect()}
+ finally{input.disabled=$('go').disabled=false}
+};
+</script></html>
